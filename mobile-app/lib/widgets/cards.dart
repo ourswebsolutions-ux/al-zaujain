@@ -403,7 +403,7 @@ class CardGrid extends StatelessWidget {
       final gap = compact ? 12.0 : 16.0;
       final width = (size.maxWidth - gap * (columns - 1)) / columns;
       return Wrap(spacing: gap, runSpacing: gap, children: [
-        for (final card in cards) SizedBox(width: width, child: compact ? MatchCard(card: card) : SiteProfileCard(card: card)),
+        for (final card in cards) SizedBox(width: width, child: compact ? MatchCard(card: card) : SiteProfileCard(card: card, even: true)),
       ]);
     });
   }

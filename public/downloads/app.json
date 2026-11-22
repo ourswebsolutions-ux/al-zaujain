@@ -1,10 +1,10 @@
 {
-  "file": "al-zaujain-v1.0.23.apk",
-  "version": "1.0.23",
-  "build": 24,
-  "size": 44471489,
-  "sha256": "bd2e694582f911be712d4a502f9bc40af08aacda807011fcd26813925f372089",
+  "file": "al-zaujain-v1.0.24.apk",
+  "version": "1.0.24",
+  "build": 25,
+  "size": 44471493,
+  "sha256": "15f210810f100891f1c7a33bfdb8b395bd9e89bf22f74ecaa14690105e3bfe15",
   "minAndroid": "7.0",
   "site": "https://alzaujain.com",
-  "date": "2026-11-21T16:13:13.610Z"
+  "date": "2026-11-22T19:14:06.149Z"
 }

@@ -296,7 +296,7 @@ class _Row extends StatelessWidget {
         // "View Profile", and each card shows education, profession and marital status.
         Padding(
           padding: const EdgeInsetsDirectional.only(start: 16),
-          child: SwipeCards(children: [for (final card in cards) SiteProfileCard(card: card)]),
+          child: SwipeCards(children: [for (final card in cards) SiteProfileCard(card: card, even: true)]),
         ),
       ]),
     );

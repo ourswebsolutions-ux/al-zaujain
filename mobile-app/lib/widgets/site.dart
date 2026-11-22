@@ -225,8 +225,11 @@ class _ShineButtonState extends State<ShineButton> with SingleTickerProviderStat
 /// "Name · age", the place, then Education, Profession and Marital Status as headings above their
 /// values, and "View Profile" (plus "Unlock" for a locked Premium profile).
 class SiteProfileCard extends StatelessWidget {
-  const SiteProfileCard({super.key, required this.card});
+  const SiteProfileCard({super.key, required this.card, this.even = false});
   final Json card;
+  /// Cards shown side by side: the name always takes two lines' room, so every card's details and
+  /// buttons line up with its neighbours'.
+  final bool even;
 
   @override
   Widget build(BuildContext context) {
@@ -259,12 +262,14 @@ class SiteProfileCard extends StatelessWidget {
     Widget fact((String, Object?) row) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(titleCase(tr(row.$1)), style: TextStyle(fontFamily: headFont, fontSize: 12.5, fontWeight: FontWeight.w600, color: const Color(0xFF8A6A2C))),
           const SizedBox(height: 2),
-          Text(row.$2 == null || '${row.$2}'.isEmpty ? '—' : titleCase(tr('${row.$2}')), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.navy, height: 1.3)),
+          Text(row.$2 == null || '${row.$2}'.isEmpty ? '—' : titleCase(tr('${row.$2}')), maxLines: even ? 1 : 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.navy, height: 1.3)),
         ]);
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24), border: Border.all(color: const Color(0xFFDDD1B8)), boxShadow: const [BoxShadow(color: Color(0x0803223F), blurRadius: 22, offset: Offset(0, 6))]),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      // The photo and details at the top, the buttons at the bottom, so cards of one row line up.
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+        Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         GestureDetector(
           onTap: () => openProposal(context, code),
           child: AspectRatio(
@@ -303,7 +308,10 @@ class SiteProfileCard extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 22, 12, 4),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            NameLine(titleCase('${card['name']}'), verified: card['verified'] == true, badgeSize: 19, style: TextStyle(fontFamily: headFont, fontSize: 23, fontWeight: FontWeight.w800, color: AppColors.navy)),
+            ConstrainedBox(
+              constraints: BoxConstraints(minHeight: even ? 23 * 1.3 * 2 : 0),
+              child: NameLine(titleCase('${card['name']}'), verified: card['verified'] == true, badgeSize: 19, style: TextStyle(fontFamily: headFont, fontSize: 23, fontWeight: FontWeight.w800, color: AppColors.navy, height: 1.3)),
+            ),
             const SizedBox(height: 4),
             Row(children: [
               const Icon(Icons.location_on_rounded, size: 15, color: Color(0xFFB18433)),
@@ -322,6 +330,7 @@ class SiteProfileCard extends StatelessWidget {
               ),
           ]),
         ),
+        ]),
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
