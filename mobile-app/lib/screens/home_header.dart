@@ -6,8 +6,6 @@ import '../widgets/cards.dart';
 import '../widgets/common.dart';
 import '../widgets/pickers.dart';
 import 'auth_screens.dart';
-import 'consultants_screen.dart';
-import 'credits_screen.dart';
 import 'home_screen.dart';
 import 'info_screens.dart';
 import 'member_screens.dart';
@@ -343,21 +341,35 @@ class HomeDrawer extends StatelessWidget {
       action();
     }
 
-    // The website's menu, then the app's own extras.
-    final items = <(IconData, String, VoidCallback)>[
+    // The website's main menu (components/layout/Header.jsx), as the bureau set it out. Sign Up and Login
+    // show only when nobody is signed in. Proposals opens into its five lists.
+    final before = <(IconData, String, VoidCallback)>[
       (Icons.home_rounded, 'Home', () => shellKey.currentState?.select(Tabs.home)),
-      (Icons.travel_explore_rounded, 'Proposals', () => shellKey.currentState?.showProposals()),
-      (Icons.inventory_2_rounded, 'Packages', () => push(context, const PackagesScreen())),
-      (Icons.workspace_premium_rounded, 'Why Al Zaujain', () => scrollHomeTo('why-choose')),
-      (Icons.verified_rounded, 'Registration', () => scrollHomeTo('registration')),
-      (Icons.support_agent_rounded, 'Marriage consultants', () => push(context, const ConsultantsScreen())),
-      (Icons.headset_mic_rounded, 'Contact us', () => push(context, const ContactScreen())),
-      (Icons.person_add_alt_1_rounded, 'Submit a profile', () => openProfileForm(context)),
-      (Icons.toll_rounded, 'Premium Credits', () => push(context, app.signedIn ? const CreditsScreen() : const LoginScreen(then: CreditsScreen()))),
-      (Icons.smart_toy_rounded, 'Al Zaujain AI', () => showAssistant(context)),
+      if (!app.signedIn) (Icons.person_add_rounded, 'Sign Up', () => push(context, const RegisterScreen())),
+      if (!app.signedIn) (Icons.login_rounded, 'Login', () => push(context, const LoginScreen())),
+      (Icons.person_add_alt_1_rounded, 'Submit Profile', () => openProfileForm(context)),
+      (Icons.inventory_2_rounded, 'Packages & Fees Plan', () => push(context, const PackagesScreen())),
+    ];
+    const proposals = [
+      ('/proposals/pakistan', 'Pakistani Proposals'),
+      ('/proposals/europe', 'European Proposals'),
+      ('/proposals/gulf', 'Gulf Countries Proposals'),
+      ('/proposals?second=wife', 'Second Wife Proposals'),
+      ('/proposals?second=seeking', 'Second Marriage Proposals'),
+    ];
+    final after = <(IconData, String, VoidCallback)>[
+      (Icons.verified_rounded, 'Registration & FBR', () => scrollHomeTo('registration')),
+    ];
+    // The app's own controls, below the menu.
+    final controls = <(IconData, String, VoidCallback)>[
       (Icons.translate_rounded, app.lang == 'ur' ? 'English' : 'اردو', () => app.setLanguage(app.lang == 'ur' ? 'en' : 'ur')),
       (Icons.settings_rounded, 'Settings', () => push(context, const AppSettingsScreen())),
     ];
+    Widget tile((IconData, String, VoidCallback) item) => ListTile(
+          leading: Icon(item.$1, color: AppColors.gold),
+          title: Text(item.$2 == 'اردو' || item.$2 == 'English' ? item.$2 : titleCase(tr(item.$2)), style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500, fontFamily: item.$2 == 'اردو' ? 'NotoNaskhArabic' : null)),
+          onTap: () => go(item.$3),
+        );
     return Drawer(
       backgroundColor: AppColors.paper,
       child: ListView(padding: EdgeInsets.zero, children: [
@@ -375,12 +387,28 @@ class HomeDrawer extends StatelessWidget {
             ),
           ]),
         ),
-        for (final (icon, label, action) in items)
-          ListTile(
-            leading: Icon(icon, color: AppColors.gold),
-            title: Text(label == 'اردو' || label == 'English' ? label : titleCase(tr(label)), style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500, fontFamily: label == 'اردو' ? 'NotoNaskhArabic' : null)),
-            onTap: () => go(action),
+        for (final item in before) tile(item),
+        Theme(
+          data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+          child: ExpansionTile(
+            leading: const Icon(Icons.travel_explore_rounded, color: AppColors.gold),
+            title: Text(titleCase(tr('Proposals')), style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500)),
+            iconColor: AppColors.gold,
+            collapsedIconColor: AppColors.gold,
+            childrenPadding: const EdgeInsetsDirectional.only(start: 56, bottom: 4),
+            children: [
+              for (final (href, label) in proposals)
+                ListTile(
+                  dense: true,
+                  title: Text(titleCase(tr(label)), style: const TextStyle(fontSize: 14, color: Color(0xFF47566A))),
+                  onTap: () => go(() => openListing(href)),
+                ),
+            ],
           ),
+        ),
+        for (final item in after) tile(item),
+        const Divider(height: 24, indent: 16, endIndent: 16),
+        for (final item in controls) tile(item),
       ]),
     );
   }
