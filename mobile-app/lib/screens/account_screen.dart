@@ -89,6 +89,9 @@ class _VisitorView extends StatelessWidget {
           ]),
         ]),
       ),
+      const SizedBox(height: 12),
+      // A family can send a biodata straight away, without an account.
+      AppButton('Submit a profile without an account', tone: Tone.gold, icon: Icons.person_add_alt_1_rounded, expand: true, onPressed: () => openProfileForm(context)),
       const SizedBox(height: 16),
       _Menu(items: [
         (Icons.person_add_alt_1_rounded, 'Submit a profile', () => openProfileForm(context), 0),

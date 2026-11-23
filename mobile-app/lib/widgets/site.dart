@@ -343,15 +343,20 @@ class SiteProfileCard extends StatelessWidget {
                 const Icon(Icons.arrow_forward_rounded, size: 18, color: AppColors.navy),
               ]),
             ),
-            if (locked) ...[
+            // The credit button: "Unlock" with a lock on a locked profile; on one already unlocked, or a
+            // free one, the same button with an open lock, so every card shows the same two buttons.
+            if (type != 'premium') ...[
               const SizedBox(height: 8),
               ShineButton(
                 gradient: const LinearGradient(colors: [Color(0xFFF4D889), Color(0xFFC99432)]),
                 onPressed: () => openProposal(context, code),
                 child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  const Icon(Icons.lock_rounded, size: 15, color: AppColors.dark),
+                  Icon(locked ? Icons.lock_rounded : Icons.lock_open_rounded, size: 15, color: AppColors.dark),
                   const SizedBox(width: 6),
-                  Text(app.unlockCost == 1 ? tr('Unlock · 1 credit') : tr('Unlock · {cost} credits', {'cost': app.unlockCost}), style: TextStyle(fontFamily: headFont, fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.dark)),
+                  Text(
+                    locked ? (app.unlockCost == 1 ? tr('Unlock · 1 credit') : tr('Unlock · {cost} credits', {'cost': app.unlockCost})) : tr(unlocked ? 'Unlocked' : 'Free profile'),
+                    style: TextStyle(fontFamily: headFont, fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.dark),
+                  ),
                 ]),
               ),
             ],

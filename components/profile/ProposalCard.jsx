@@ -118,9 +118,13 @@ export function ProposalCard({ profile, tag, matchScore, saved }) {
         <Link href={href} className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-navy px-4 text-[13px] font-bold text-white no-underline transition-colors hover:bg-dark hover:text-white relative isolate overflow-hidden shadow-[inset_2px_2px_2px_0_#ffffff80,7px_7px_20px_0_#0000001a,4px_4px_5px_0_#0000001a] before:pointer-events-none before:absolute before:-top-[180px] before:start-0 before:-z-[1] before:h-full before:w-[30px] before:bg-white before:content-[''] before:animate-shine motion-reduce:before:animate-none max-sm:before:bg-[#e4b653] max-sm:min-h-[50px] max-sm:basis-full max-sm:justify-between max-sm:rounded-xl max-sm:bg-cream max-sm:px-[15px] max-sm:text-navy max-sm:shadow-none max-sm:hover:bg-[#efe6d3] max-sm:hover:text-navy">
           {t('View Profile')} <FaArrowRight aria-hidden="true" className="text-[13px] sm:hidden rtl:-scale-x-100" />
         </Link>
-        {locked && (
-          <Link href={`${href}#unlock`} className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full max-sm:min-h-[50px] max-sm:basis-full max-sm:rounded-xl bg-[linear-gradient(135deg,#f4d889,#c99432)] px-4 text-[13px] font-extrabold text-dark no-underline shadow-[0_6px_14px_#c9943240] transition-transform hover:-translate-y-px">
-            <FaLock aria-hidden="true" className="text-[11px]" /> {unlockCost === 1 ? t('Unlock · 1 credit') : t('Unlock · {cost} credits', { cost: unlockCost })}
+        {/* The credit button: "Unlock" with a lock on a locked profile; on one already unlocked, or a free
+            one, the same button with an open lock, so every card shows the same two buttons. */}
+        {type !== 'premium' && (
+          <Link href={locked ? `${href}#unlock` : href} className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full max-sm:min-h-[50px] max-sm:basis-full max-sm:rounded-xl bg-[linear-gradient(135deg,#f4d889,#c99432)] px-4 text-[13px] font-extrabold text-dark no-underline shadow-[0_6px_14px_#c9943240] transition-transform hover:-translate-y-px">
+            {locked
+              ? <><FaLock aria-hidden="true" className="text-[11px]" /> {unlockCost === 1 ? t('Unlock · 1 credit') : t('Unlock · {cost} credits', { cost: unlockCost })}</>
+              : <><FaLockOpen aria-hidden="true" className="text-[12px]" /> {t(unlocked ? 'Unlocked' : 'Free profile')}</>}
           </Link>
         )}
         {saved !== undefined && <SaveButton code={profile.code} saved={saved} variant="round" />}

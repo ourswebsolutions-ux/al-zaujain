@@ -107,7 +107,8 @@ Future<void> requireAccount(BuildContext context, Widget then, {String title = '
 
 Future<void> openProposal(BuildContext context, String code) => requireAccount(context, ProfileScreen(code: code), title: 'Create a free account to view this proposal');
 
-Future<void> openProfileForm(BuildContext context) => requireAccount(context, const ProfileFormScreen(), title: 'Create a free account to submit a profile');
+// No account is needed to submit a profile, as on the website: a visitor gets a private link to manage it.
+Future<void> openProfileForm(BuildContext context) => push(context, const ProfileFormScreen());
 
 class SaveHeart extends StatefulWidget {
   const SaveHeart({super.key, required this.code});
@@ -323,7 +324,7 @@ class ProposalCard extends StatelessWidget {
             child: Text(tr('View Profile'), maxLines: 1, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
           ),
         ),
-        if (locked && !compact) ...[
+        if (type != 'premium' && !compact) ...[
           const SizedBox(width: 8),
           Expanded(
             child: DecoratedBox(
@@ -331,8 +332,8 @@ class ProposalCard extends StatelessWidget {
               child: TextButton.icon(
                 onPressed: () => openProposal(context, code),
                 style: TextButton.styleFrom(foregroundColor: AppColors.dark, minimumSize: const Size(0, 44), padding: const EdgeInsets.symmetric(horizontal: 8), shape: const StadiumBorder()),
-                icon: const Icon(Icons.lock_rounded, size: 14),
-                label: Text(cost == 1 ? tr('Unlock · 1 credit') : tr('Unlock · {cost} credits', {'cost': cost}), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800)),
+                icon: Icon(locked ? Icons.lock_rounded : Icons.lock_open_rounded, size: 14),
+                label: Text(locked ? (cost == 1 ? tr('Unlock · 1 credit') : tr('Unlock · {cost} credits', {'cost': cost})) : tr(type == 'paid' ? 'Unlocked' : 'Free profile'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800)),
               ),
             ),
           ),
