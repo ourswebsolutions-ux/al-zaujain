@@ -7,7 +7,6 @@ import '../widgets/common.dart';
 import '../widgets/pickers.dart';
 import 'auth_screens.dart';
 import 'home_screen.dart';
-import 'info_screens.dart';
 import 'member_screens.dart';
 import 'packages_screen.dart';
 import 'shell.dart';
@@ -341,8 +340,9 @@ class HomeDrawer extends StatelessWidget {
       action();
     }
 
-    // The website's main menu (components/layout/Header.jsx), as the bureau set it out. Sign Up and Login
-    // show only when nobody is signed in. Proposals opens into its five lists.
+    // The website's main menu (components/layout/Header.jsx), item for item, as the bureau set it out.
+    // Sign Up and Login show only when nobody is signed in. Proposals opens all proposals, with its five
+    // lists always shown beneath it, as in the website's phone menu. Language comes last, as there.
     final before = <(IconData, String, VoidCallback)>[
       (Icons.home_rounded, 'Home', () => shellKey.currentState?.select(Tabs.home)),
       if (!app.signedIn) (Icons.person_add_rounded, 'Sign Up', () => push(context, const RegisterScreen())),
@@ -360,10 +360,8 @@ class HomeDrawer extends StatelessWidget {
     final after = <(IconData, String, VoidCallback)>[
       (Icons.verified_rounded, 'Registration & FBR', () => scrollHomeTo('registration')),
     ];
-    // The app's own controls, below the menu.
     final controls = <(IconData, String, VoidCallback)>[
       (Icons.translate_rounded, app.lang == 'ur' ? 'English' : 'اردو', () => app.setLanguage(app.lang == 'ur' ? 'en' : 'ur')),
-      (Icons.settings_rounded, 'Settings', () => push(context, const AppSettingsScreen())),
     ];
     Widget tile((IconData, String, VoidCallback) item) => ListTile(
           leading: Icon(item.$1, color: AppColors.gold),
@@ -388,23 +386,19 @@ class HomeDrawer extends StatelessWidget {
           ]),
         ),
         for (final item in before) tile(item),
-        Theme(
-          data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-          child: ExpansionTile(
-            leading: const Icon(Icons.travel_explore_rounded, color: AppColors.gold),
-            title: Text(titleCase(tr('Proposals')), style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500)),
-            iconColor: AppColors.gold,
-            collapsedIconColor: AppColors.gold,
-            childrenPadding: const EdgeInsetsDirectional.only(start: 56, bottom: 4),
-            children: [
-              for (final (href, label) in proposals)
-                ListTile(
-                  dense: true,
-                  title: Text(titleCase(tr(label)), style: const TextStyle(fontSize: 14, color: Color(0xFF47566A))),
-                  onTap: () => go(() => openListing(href)),
-                ),
-            ],
-          ),
+        tile((Icons.travel_explore_rounded, 'Proposals', () => shellKey.currentState?.showProposals())),
+        Container(
+          margin: const EdgeInsetsDirectional.only(start: 56, end: 16, bottom: 4),
+          decoration: const BoxDecoration(border: BorderDirectional(start: BorderSide(color: Color(0xFFEFE4CC), width: 2))),
+          child: Column(children: [
+            for (final (href, label) in proposals)
+              ListTile(
+                dense: true,
+                visualDensity: VisualDensity.compact,
+                title: Text(titleCase(tr(label)), style: const TextStyle(fontSize: 14, color: Color(0xFF47566A))),
+                onTap: () => go(() => openListing(href)),
+              ),
+          ]),
         ),
         for (final item in after) tile(item),
         const Divider(height: 24, indent: 16, endIndent: 16),
