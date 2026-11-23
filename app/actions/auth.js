@@ -2,7 +2,7 @@
 
 import { redirect } from 'next/navigation';
 import { claimWithToken, checkLogin, homeFor, passwordRule, registerAccount, replacePassword, requestPasswordReset, saveAccountDetails, saveNotificationChoices } from '@/lib/accounts.js';
-import { consumeToken, createSession, destroySession, requireUser } from '@/lib/auth.js';
+import { consumeToken, createSession, destroySession, requireUser, revokeTokens } from '@/lib/auth.js';
 import { getDb } from '@/lib/db.js';
 import { sendVerificationCode, verifyEmailCode } from '@/lib/email-verification.js';
 import { sendTemplate } from '@/lib/mail.js';
@@ -57,6 +57,8 @@ export async function resetPassword(_previous, formData) {
   const db = getDb();
   const user = await db.user.update({ where: { id: userId }, data: { password_hash: hashPassword(parsed.data) }, select: { name: true, email: true } });
   await db.session.deleteMany({ where: { user_id: userId } });
+  // The other reset links sent earlier stop working once the password is changed.
+  await revokeTokens(userId, 'reset_password');
   await sendTemplate('password_changed', user.email, { name: user.name });
   await logActivity(userId, 'password_reset');
   redirect('/login?notice=password-reset');
