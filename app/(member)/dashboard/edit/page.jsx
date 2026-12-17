@@ -14,7 +14,7 @@ export default async function EditEntryPage({ searchParams }) {
   const primary = primaryProfile(await memberProfiles(user.id));
   if (primary && !addNew) redirect(`/dashboard/profiles/${profileCode(primary.id)}/edit`);
   return (
-    <div className="mx-auto max-w-[900px]">
+    <div className="mx-auto max-w-[620px]">
       <PageHeader title={t('Create your biodata')} text={t('Fields marked with a lock are never shown publicly.')} />
       <ProfileCreator member countries={await activeCountries()} castes={await casteOptions()} initial={{ contact_email: user.email, contact_phone: user.phone ?? '' }} doneUrl="/dashboard/profile" />
     </div>

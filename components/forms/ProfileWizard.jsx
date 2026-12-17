@@ -67,8 +67,11 @@ export function ProfileWizard({ countries, castes = [], initial = {}, mode = 'cr
   const [front, setFront] = useState([]);
   const [back, setBack] = useState([]);
   const [showPhoto, setShowPhoto] = useState(photoPublic);
-  const [consent, setConsent] = useState(false);
-  // Step 7 asks before showing anything: photos only if the person wants to add them, the CNIC only if
+  // The two declarations of the last step; the profile is sent with consent only when both are ticked.
+  const [confirmTrue, setConfirmTrue] = useState(false);
+  const [confirmUse, setConfirmUse] = useState(false);
+  const consent = confirmTrue && confirmUse;
+  // The last step asks before showing anything: photos only if the person wants to add them, the CNIC only if
   // they apply for the blue tick, and the authorisation only then.
   const [wantPhotos, setWantPhotos] = useState(existingPhotos.length > 0 ? 'yes' : '');
   const [applyTick, setApplyTick] = useState('');
@@ -157,7 +160,7 @@ export function ProfileWizard({ countries, castes = [], initial = {}, mode = 'cr
       return;
     }
     if (mode === 'create' && !admin && !consent) {
-      setMessage('Please confirm the consent statement.');
+      setMessage('Please tick both statements of the declaration to submit.');
       return;
     }
     const sendCnic = applyTick === 'yes' || admin;
@@ -249,7 +252,7 @@ export function ProfileWizard({ countries, castes = [], initial = {}, mode = 'cr
   const tickOn = applyTick === 'yes' || !!admin;
   const documents = (
               <div className="grid gap-5">
-                {!admin && <YesNo name="want_photos" question="Would you like to upload your profile photographs?" hint="You can add up to 6 photos. You can also add them later." value={wantPhotos} onChange={setWantPhotos} />}
+                {!admin && <YesNo name="want_photos" question="Would you like to upload additional photographs?" hint="You can add up to 6 photos, including a full-length photograph. You can also add them later." value={wantPhotos} onChange={setWantPhotos} />}
                 {photosOn && keptPhotos.length > 0 && (
                   <div>
                     <p className={labelClass}>{t('Current photos')}</p>
@@ -327,11 +330,20 @@ export function ProfileWizard({ countries, castes = [], initial = {}, mode = 'cr
                   )}
                 </div>
 
+                {/* Section 7 of the questionnaire: both statements are needed to submit. */}
                 {mode === 'create' && !admin && (
-                  <label className="flex items-start gap-2.5 text-xs leading-5">
-                    <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-1 accent-navy" />
-                    <span>{t('I confirm this information is true, the person concerned is an adult and has agreed to this profile, and I accept the')} <a href="/privacy" target="_blank" className="font-semibold underline">{t('privacy policy')}</a> {t('and')} <a href="/terms" target="_blank" className="font-semibold underline">{t('terms')}</a>.</span>
-                  </label>
+                  <div className="rounded-xl border-s-4 border-navy bg-[#eef2f7] p-4">
+                    <h3 className="mb-0.5 text-[15px] font-bold text-navy">{t('Declaration and privacy consent')}</h3>
+                    <Urdu className="mb-2 block text-sm leading-8 text-[#9b712b]">اقرار اور رازداری کی اجازت</Urdu>
+                    <label className="flex items-start gap-2.5 py-1.5 text-[13px] leading-5">
+                      <input type="checkbox" checked={confirmTrue} onChange={(event) => setConfirmTrue(event.target.checked)} className="mt-1 size-4 shrink-0 accent-navy" />
+                      <span>{t('I confirm that all the information I have provided is correct.')}</span>
+                    </label>
+                    <label className="flex items-start gap-2.5 py-1.5 text-[13px] leading-5">
+                      <input type="checkbox" checked={confirmUse} onChange={(event) => setConfirmUse(event.target.checked)} className="mt-1 size-4 shrink-0 accent-navy" />
+                      <span>{t('I authorise Al Zaujain Marriage Bureau to use my profile for matrimonial matching, and I accept the')} <a href="/privacy" target="_blank" className="font-semibold underline">{t('privacy policy')}</a> {t('and')} <a href="/terms" target="_blank" className="font-semibold underline">{t('terms')}</a>.</span>
+                    </label>
+                  </div>
                 )}
               </div>
   );
@@ -382,15 +394,15 @@ export function ProfileWizard({ countries, castes = [], initial = {}, mode = 'cr
         {stepFields.length > 0 && <p className="text-[11px] font-medium text-muted">{t('{answered} of {total} questions answered', { answered: stepAnswered, total: stepFields.length })}</p>}
       </div>
 
-      <div style={accent(section)} className="rounded-[20px] border border-line bg-white p-[35px] shadow-[0_12px_35px_#03223f08] transition-[border-color] duration-300 max-m:p-6">
+      <div style={accent(section)} className="rounded-2xl border border-line bg-white p-5 shadow-[0_8px_24px_#03223f0a] max-m:p-[18px]">
         <AnimatePresence mode="wait" initial={false} custom={direction}>
           <motion.div key={section.key} initial={{ opacity: 0, x: direction * 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: direction * -24 }} transition={{ duration: 0.22 }}>
-            <div className="-mx-[35px] -mt-[35px] mb-6 flex flex-wrap items-center justify-between gap-x-4 rounded-t-[19px] border-t-[5px] border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_9%,white)] px-[35px] py-5 max-m:-mx-6 max-m:-mt-6 max-m:px-6 max-m:py-4">
-              <h2 className="font-quicksand text-2xl font-bold text-[var(--accent)] max-m:text-xl">{t(section.title)}</h2>
-              <Urdu heading className="text-lg leading-10 text-[#9b712b]">{section.ur}</Urdu>
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-x-3 rounded-xl border-s-4 border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_9%,white)] py-2.5 pe-3 ps-3.5">
+              <h2 className="font-quicksand text-[19px] font-bold text-[var(--accent)]">{t(section.title)}</h2>
+              <Urdu heading className="text-sm leading-8 text-[#9b712b]">{section.ur}</Urdu>
             </div>
 
-            <div className={`grid grid-cols-2 gap-5 max-m:grid-cols-1 ${section.fields.length === 0 ? 'hidden' : ''}`}>
+            <div className={`grid grid-cols-1 gap-4 *:col-span-full! ${section.fields.length === 0 ? 'hidden' : ''}`}>
               {shown(section.fields).map((field) => field.type === 'derived' ? (
                 <div key={field.name} className={labelClass}>
                   Age
@@ -407,20 +419,22 @@ export function ProfileWizard({ countries, castes = [], initial = {}, mode = 'cr
 
         {message && <p role="alert" className="mt-5 border-s-[3px] border-[#a33a2c] bg-[#fbeeec] p-3 text-xs">{t(message)}</p>}
 
-        <div className="mt-7 flex items-center justify-between gap-3 border-t border-[#eee6d8] pt-6">
-          <Button type="button" tone="outline" disabled={step === 0} onClick={() => goTo(step - 1)} className="cursor-pointer"><FaArrowLeft aria-hidden="true" className="rtl:-scale-x-100" /> {t('Back')}</Button>
+        <div className="mt-6 flex items-center gap-2.5">
+          {step > 0 && <Button type="button" tone="outline" disabled={busy} onClick={() => goTo(step - 1)} className="cursor-pointer"><FaArrowLeft aria-hidden="true" className="rtl:-scale-x-100" /> {t('Back')}</Button>}
           {last ? (
-            <Button type="button" tone="gold" disabled={busy} onClick={submit} className="cursor-pointer">
-              {busy ? 'Saving…' : mode === 'create' ? 'Submit profile' : 'Save changes'} <FaCheck aria-hidden="true" />
+            <Button type="button" tone="gold" disabled={busy} onClick={submit} className="flex-1 cursor-pointer justify-center">
+              {t(busy ? 'Saving…' : mode === 'create' ? 'Submit profile' : 'Save changes')} <FaCheck aria-hidden="true" />
             </Button>
           ) : (
-            <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
-              {/* Every question is optional, so a family can leave a whole section for later. */}
-              <button type="button" onClick={() => { setErrors({}); setMessage(''); goTo(step + 1); }} className="cursor-pointer text-[13px] font-semibold text-muted underline-offset-4 hover:text-navy hover:underline">{t('Skip this section')}</button>
-              <Button type="button" onClick={next} className="cursor-pointer">{t('Continue')} <FaArrowRight aria-hidden="true" className="rtl:-scale-x-100" /></Button>
-            </div>
+            <Button type="button" onClick={next} className="flex-1 cursor-pointer justify-center">{t('Continue')} <FaArrowRight aria-hidden="true" className="rtl:-scale-x-100" /></Button>
           )}
         </div>
+        {/* Every question is optional, so a family can leave a whole section for later. */}
+        {!last && (
+          <p className="mt-3 text-center">
+            <button type="button" onClick={() => { setErrors({}); setMessage(''); goTo(step + 1); }} className="cursor-pointer text-[13.5px] font-semibold text-muted underline underline-offset-4 hover:text-navy">{t('Skip this section')}</button>
+          </p>
+        )}
       </div>
     </div>
   );

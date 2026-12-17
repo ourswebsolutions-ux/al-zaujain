@@ -13,7 +13,7 @@ export default async function ManageEditPage({ params }) {
   const profile = await profileByManageToken(sha256(token));
   if (!profile) notFound();
   return (
-    <main className="mx-auto max-w-[900px] px-[5%] py-12">
+    <main className="mx-auto max-w-[620px] px-[5%] py-12">
       <h1 className="mb-6 font-quicksand text-3xl font-bold">Edit profile {profileCode(profile.id)}</h1>
       <ProfileWizard mode="edit" code={profileCode(profile.id)} token={token} countries={await activeCountries()} castes={await casteOptions()} initial={profileFormValues(profile)} existingPhotos={await profilePhotos(profile.id)} photoPublic={profile.photo_public} verificationStatus={profile.verification_status} doneUrl={`/manage/${token}`} />
     </main>

@@ -15,7 +15,7 @@ export default async function EditOwnProfilePage({ params }) {
   const profile = await getProfile(idFromCode(code));
   if (!profile || profile.user_id !== user.id) notFound();
   return (
-    <div className="mx-auto max-w-[900px]">
+    <div className="mx-auto max-w-[620px]">
       <PageHeader title={t('Edit profile {code}', { code: profileCode(profile.id) })} text={t('Editing a live profile sends it back to our team for review.')} />
       <ProfileWizard mode="edit" code={profileCode(profile.id)} countries={await activeCountries()} castes={await casteOptions()} initial={profileFormValues(profile)} existingPhotos={await profilePhotos(profile.id)} photoPublic={profile.photo_public} verificationStatus={profile.verification_status} doneUrl={`/dashboard/profiles/${profileCode(profile.id)}`} />
     </div>

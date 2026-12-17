@@ -57,7 +57,10 @@ class _ProfileFormScreenState extends State<ProfileFormScreen> {
   _Picked? front;
   _Picked? back;
   late bool showPhoto = widget.photoPublic;
-  bool consent = false;
+  // The two declarations of the last step; the profile is sent with consent only when both are ticked.
+  bool confirmTrue = false;
+  bool confirmUse = false;
+  bool get consent => confirmTrue && confirmUse;
   final scroll = ScrollController();
   final picker = ImagePicker();
   // Bumped after a pasted biodata fills the form, so the text boxes show the new values.
@@ -185,7 +188,7 @@ class _ProfileFormScreenState extends State<ProfileFormScreen> {
 
   Future<void> _submit() async {
     if (!widget.editing && !consent) {
-      setState(() => message = 'Please confirm the consent statement.');
+      setState(() => message = 'Please tick both statements of the declaration to submit.');
       return;
     }
     final sendCnic = applyTick == 'yes';
@@ -633,23 +636,42 @@ class _ProfileFormScreenState extends State<ProfileFormScreen> {
     final remaining = maxPhotos - kept.length - photos.length;
     final photosOn = wantPhotos == 'yes';
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _yesNo('Would you like to upload your profile photographs?', wantPhotos, (value) => wantPhotos = value, hint: 'You can add up to 6 photos. You can also add them later.'),
+      _yesNo('Would you like to upload additional photographs?', wantPhotos, (value) => wantPhotos = value, hint: 'You can add up to 6 photos, including a full-length photograph. You can also add them later.'),
       if (photosOn) ..._photoSection(kept, remaining),
       _verification(),
-      if (!widget.editing)
-      if (!widget.editing)
-        CheckboxListTile(
-          contentPadding: EdgeInsets.zero,
-          controlAffinity: ListTileControlAffinity.leading,
-          value: consent,
-          onChanged: (checked) => setState(() => consent = checked ?? false),
-          title: Tx('${tr('I confirm this information is true, the person concerned is an adult and has agreed to this profile, and I accept the')} ${tr('privacy policy')} ${tr('and')} ${tr('terms')}.', style: const TextStyle(fontSize: 12.5, height: 1.5)),
-          subtitle: Row(children: [
-            TextButton(onPressed: () => push(context, const LegalScreen(kind: 'privacy')), child: Text(tr('privacy policy'))),
-            TextButton(onPressed: () => push(context, const LegalScreen(kind: 'terms')), child: Text(tr('terms'))),
-          ]),
-        ),
+      // Section 7 of the questionnaire: both statements are needed to submit.
+      if (!widget.editing) _declaration(),
     ]);
+  }
+
+  Widget _declaration() {
+    Widget statement(String text, bool value, ValueChanged<bool> onChanged) => CheckboxListTile(
+          contentPadding: EdgeInsets.zero,
+          dense: true,
+          controlAffinity: ListTileControlAffinity.leading,
+          value: value,
+          onChanged: (checked) => setState(() => onChanged(checked ?? false)),
+          title: Tx(text, style: const TextStyle(fontSize: 13, height: 1.5)),
+        );
+    return Container(
+      margin: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 12, 6),
+      decoration: const BoxDecoration(
+        color: Color(0xFFEEF2F7),
+        borderRadius: BorderRadius.all(Radius.circular(12)),
+        border: BorderDirectional(start: BorderSide(color: AppColors.navy, width: 4)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(tr('Declaration and privacy consent'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.navy)),
+        const UrduLine('اقرار اور رازداری کی اجازت', size: 13),
+        statement(tr('I confirm that all the information I have provided is correct.'), confirmTrue, (value) => confirmTrue = value),
+        statement('${tr('I authorise Al Zaujain Marriage Bureau to use my profile for matrimonial matching, and I accept the')} ${tr('privacy policy')} ${tr('and')} ${tr('terms')}.', confirmUse, (value) => confirmUse = value),
+        Row(children: [
+          TextButton(onPressed: () => push(context, const LegalScreen(kind: 'privacy')), child: Text(tr('privacy policy'))),
+          TextButton(onPressed: () => push(context, const LegalScreen(kind: 'terms')), child: Text(tr('terms'))),
+        ]),
+      ]),
+    );
   }
 
   Widget _cnicButton(String label, _Picked? file, ValueChanged<_Picked?> onPicked) {

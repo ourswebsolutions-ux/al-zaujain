@@ -21,7 +21,7 @@ const TABS = [
  */
 export function ProfileCreator({ countries, castes, member = false, initial = {}, doneUrl }) {
   const t = useT();
-  const [tab, setTab] = useState('paste');
+  const [tab, setTab] = useState(member ? 'manual' : 'paste');
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -48,6 +48,37 @@ export function ProfileCreator({ countries, castes, member = false, initial = {}
   };
 
   const filled = result ? Object.values(result.values).filter((value) => value !== null && value !== '').length : 0;
+
+  // Members see the form as the app shows it: the form straight away, with "Paste biodata" above it.
+  if (member) {
+    return (
+      <div className="grid gap-4">
+        <div>
+          <Button type="button" tone="gold" onClick={() => setTab(tab === 'paste' ? 'manual' : 'paste')} aria-expanded={tab === 'paste'} aria-controls="paste-biodata" className="w-full cursor-pointer justify-center"><FaPaste aria-hidden="true" /> {t('Paste biodata')}</Button>
+          <p className="mt-1.5 text-center text-xs text-muted">{t('Quick profile import')}</p>
+        </div>
+        {tab === 'paste' && (
+          <section id="paste-biodata" className="rounded-2xl border border-line bg-white p-5 shadow-[0_8px_24px_#03223f0a]">
+            <label htmlFor="biodata" className="mb-1 block text-[15px] font-bold text-navy">{t('Paste the complete biodata')}</label>
+            <p className="mb-3 text-xs leading-5 text-muted">{t('Copy your biodata from WhatsApp, Word, a PDF or anywhere else and paste it here. Urdu and English both work. The form below is filled in for you; nothing is sent until you check it and press Submit.')}</p>
+            <textarea id="biodata" value={text} onChange={(event) => setText(event.target.value)} rows={10} dir="auto" placeholder={'Name: …\nAge: …\nCity: …'} className={`${inputClass} font-mono text-[13px] leading-6`} />
+            {error && <p role="alert" className="mt-3 border-s-[3px] border-[#a33a2c] bg-[#fbeeec] p-3 text-xs">{t(error)}</p>}
+            <Button type="button" tone="gold" disabled={busy || !text.trim()} onClick={read} className="mt-4 w-full cursor-pointer justify-center"><FaWandMagicSparkles aria-hidden="true" /> {t(busy ? 'Reading…' : 'Read biodata')}</Button>
+          </section>
+        )}
+        {result && (
+          <p className="flex items-center gap-2 text-[13px] font-semibold text-[var(--d-green,#1f8a3a)]"><FaCircleCheck aria-hidden="true" /> {t('{count} details filled in.', { count: filled })} {t('Check every step below, fill in anything missing, then submit.')}</p>
+        )}
+        {result?.unassigned.length > 0 && (
+          <div className="rounded-2xl border border-[#ecdcb8] bg-[#fcf6e8] p-4 text-[13px] text-[#5d4a22]">
+            <p className="mb-2 font-bold">{t('These lines could not be placed automatically. Please add them in the right fields yourself:')}</p>
+            <ul className="list-disc space-y-1 ps-5" dir="auto">{result.unassigned.map((line, index) => <li key={index}>{line}</li>)}</ul>
+          </div>
+        )}
+        <ProfileWizard key={round} countries={countries} castes={castes} initial={{ ...initial, ...filledOnly(result?.values ?? {}) }} doneUrl={doneUrl} />
+      </div>
+    );
+  }
 
   return (
     <div className="grid gap-6">

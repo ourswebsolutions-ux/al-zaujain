@@ -15,6 +15,9 @@ const answers = (t, phone, location) => [
   [t('How can I contact your team?'), t('We are based in {location}. Call {phone} or tap “Speak with our team” below to open WhatsApp. Our team can guide you about proposals and the next steps.', { location: t(location), phone })],
 ];
 
+/** The window event that opens the chat from anywhere on the page. */
+export const OPEN_ASSISTANT = 'az:open-assistant';
+
 export function Assistant({ phone, whatsapp, location }) {
   const t = useT();
   const [open, setOpen] = useState(false);
@@ -23,6 +26,13 @@ export function Assistant({ phone, whatsapp, location }) {
   const launcher = useRef(null);
   const conversation = useRef(null);
   const options = answers(t, phone, location);
+
+  // "Al Zaujain AI" in the menu opens the chat.
+  useEffect(() => {
+    const show = () => setOpen(true);
+    window.addEventListener(OPEN_ASSISTANT, show);
+    return () => window.removeEventListener(OPEN_ASSISTANT, show);
+  }, []);
 
   useEffect(() => {
     if (conversation.current) conversation.current.scrollTop = conversation.current.scrollHeight;

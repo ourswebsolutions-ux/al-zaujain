@@ -6,9 +6,12 @@ import '../widgets/cards.dart';
 import '../widgets/common.dart';
 import '../widgets/pickers.dart';
 import 'auth_screens.dart';
+import 'consultants_screen.dart';
 import 'home_screen.dart';
+import 'info_screens.dart';
 import 'member_screens.dart';
 import 'packages_screen.dart';
+import 'profile_form_screen.dart';
 import 'shell.dart';
 import 'site_home.dart';
 
@@ -329,7 +332,8 @@ extension on bool {
   int toInt() => this ? 1 : 0;
 }
 
-/// The menu behind the ☰ button: the website's main menu, language and help.
+/// The menu behind the ☰ button: the website's main menu, in the bureau's order. Each row has an
+/// outline icon; a group (Registration, Submit Profile, Proposals) unfolds under a chevron.
 class HomeDrawer extends StatelessWidget {
   const HomeDrawer({super.key});
 
@@ -340,34 +344,74 @@ class HomeDrawer extends StatelessWidget {
       action();
     }
 
-    // The website's main menu (components/layout/Header.jsx), item for item, as the bureau set it out.
-    // Sign Up and Login show only when nobody is signed in. Proposals opens all proposals, with its five
-    // lists always shown beneath it, as in the website's phone menu. Language comes last, as there.
-    final before = <(IconData, String, VoidCallback)>[
-      (Icons.home_rounded, 'Home', () => shellKey.currentState?.select(Tabs.home)),
-      if (!app.signedIn) (Icons.person_add_rounded, 'Sign Up', () => push(context, const RegisterScreen())),
-      if (!app.signedIn) (Icons.login_rounded, 'Login', () => push(context, const LoginScreen())),
-      (Icons.person_add_alt_1_rounded, 'Submit Profile', () => openProfileForm(context)),
-      (Icons.inventory_2_rounded, 'Packages & Fees Plan', () => push(context, const PackagesScreen())),
+    // The website's phone menu (components/layout/Header.jsx), item for item.
+    // Registration shows only when nobody is signed in.
+    final items = <_MenuItem>[
+      _MenuItem(Icons.home_outlined, 'Home', () => shellKey.currentState?.select(Tabs.home)),
+      if (!app.signedIn)
+        _MenuItem(Icons.person_add_alt_outlined, 'Registration', null, [
+          ('Sign Up', () => push(context, const RegisterScreen())),
+          ('Login', () => push(context, const LoginScreen())),
+        ]),
+      if (app.signedIn)
+        _MenuItem(Icons.assignment_ind_outlined, 'Submit Profile', () => openProfileForm(context))
+      else
+        _MenuItem(Icons.assignment_ind_outlined, 'Submit Profile', null, [
+          ('With Registration', () => push(context, const RegisterScreen(then: ProfileFormScreen()))),
+          ('Without Registration', () => openProfileForm(context)),
+        ]),
+      _MenuItem(Icons.account_balance_wallet_outlined, 'Fees Structure', () => push(context, const PackagesScreen())),
+      _MenuItem(Icons.favorite_border_rounded, 'Proposals', null, [
+        ('All Proposals', () => shellKey.currentState?.showProposals()),
+        ('Pakistani Proposals', () => openListing('/proposals/pakistan')),
+        ('European Proposals', () => openListing('/proposals/europe')),
+        ('Gulf Countries Proposals', () => openListing('/proposals/gulf')),
+        ('Second Wife Proposals', () => openListing('/proposals?second=wife')),
+        ('Second Marriage Proposals', () => openListing('/proposals?second=seeking')),
+      ]),
+      _MenuItem(Icons.verified_outlined, 'FBR Certificate', () => scrollHomeTo('registration')),
+      _MenuItem(Icons.workspace_premium_outlined, 'Why Al Zaujain', () => scrollHomeTo('why-choose')),
+      _MenuItem(Icons.groups_outlined, 'Our Team', () => push(context, const ConsultantsScreen())),
+      _MenuItem(Icons.phone_outlined, 'Contact Us', () => push(context, const ContactScreen())),
+      _MenuItem(Icons.smart_toy_outlined, 'Al Zaujain AI', () => showAssistant(context)),
+      // "Urdu" switches to Urdu; once the app is in Urdu the same row offers English.
+      _MenuItem(Icons.translate_rounded, app.lang == 'ur' ? 'English' : 'اردو', () => app.setLanguage(app.lang == 'ur' ? 'en' : 'ur')),
+      _MenuItem(Icons.settings_outlined, 'Settings', () => push(context, const AppSettingsScreen())),
     ];
-    const proposals = [
-      ('/proposals/pakistan', 'Pakistani Proposals'),
-      ('/proposals/europe', 'European Proposals'),
-      ('/proposals/gulf', 'Gulf Countries Proposals'),
-      ('/proposals?second=wife', 'Second Wife Proposals'),
-      ('/proposals?second=seeking', 'Second Marriage Proposals'),
-    ];
-    final after = <(IconData, String, VoidCallback)>[
-      (Icons.verified_rounded, 'Registration & FBR', () => scrollHomeTo('registration')),
-    ];
-    final controls = <(IconData, String, VoidCallback)>[
-      (Icons.translate_rounded, app.lang == 'ur' ? 'English' : 'اردو', () => app.setLanguage(app.lang == 'ur' ? 'en' : 'ur')),
-    ];
-    Widget tile((IconData, String, VoidCallback) item) => ListTile(
-          leading: Icon(item.$1, color: AppColors.gold),
-          title: Text(item.$2 == 'اردو' || item.$2 == 'English' ? item.$2 : titleCase(tr(item.$2)), style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500, fontFamily: item.$2 == 'اردو' ? 'NotoNaskhArabic' : null)),
-          onTap: () => go(item.$3),
+
+    const ink = Color(0xFF1D2733);
+    Text label(String text, {double size = 15.5, Color color = ink}) => Text(
+          text == 'اردو' || text == 'English' ? text : titleCase(tr(text)),
+          style: TextStyle(fontSize: size, color: color, fontFamily: text == 'اردو' ? 'NotoNaskhArabic' : null),
         );
+    Widget row(_MenuItem item) {
+      final icon = Icon(item.icon, color: ink, size: 26);
+      if (item.children == null) {
+        return ListTile(leading: icon, title: label(item.label), minLeadingWidth: 30, onTap: () => go(item.onTap!));
+      }
+      return Theme(
+        // No divider lines above and below an unfolded group.
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          leading: icon,
+          title: label(item.label),
+          iconColor: ink,
+          collapsedIconColor: ink,
+          childrenPadding: const EdgeInsetsDirectional.only(start: 58, bottom: 4),
+          children: [
+            for (final (text, action) in item.children!)
+              ListTile(
+                dense: true,
+                visualDensity: VisualDensity.compact,
+                contentPadding: EdgeInsets.zero,
+                title: label(text, size: 14.5, color: const Color(0xFF47566A)),
+                onTap: () => go(action),
+              ),
+          ],
+        ),
+      );
+    }
+
     return Drawer(
       backgroundColor: AppColors.paper,
       child: ListView(padding: EdgeInsets.zero, children: [
@@ -385,25 +429,22 @@ class HomeDrawer extends StatelessWidget {
             ),
           ]),
         ),
-        for (final item in before) tile(item),
-        tile((Icons.travel_explore_rounded, 'Proposals', () => shellKey.currentState?.showProposals())),
-        Container(
-          margin: const EdgeInsetsDirectional.only(start: 56, end: 16, bottom: 4),
-          decoration: const BoxDecoration(border: BorderDirectional(start: BorderSide(color: Color(0xFFEFE4CC), width: 2))),
-          child: Column(children: [
-            for (final (href, label) in proposals)
-              ListTile(
-                dense: true,
-                visualDensity: VisualDensity.compact,
-                title: Text(titleCase(tr(label)), style: const TextStyle(fontSize: 14, color: Color(0xFF47566A))),
-                onTap: () => go(() => openListing(href)),
-              ),
-          ]),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 18, 16, 6),
+          child: Text(tr('Menu').toUpperCase(), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, letterSpacing: 0.8, color: Color(0xFF6B7F8F))),
         ),
-        for (final item in after) tile(item),
-        const Divider(height: 24, indent: 16, endIndent: 16),
-        for (final item in controls) tile(item),
+        for (final item in items) row(item),
+        const SizedBox(height: 16),
       ]),
     );
   }
+}
+
+/// One row of the side menu: an action, or a group of links ([children]) that unfolds.
+class _MenuItem {
+  const _MenuItem(this.icon, this.label, this.onTap, [this.children]);
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+  final List<(String, VoidCallback)>? children;
 }

@@ -29,7 +29,7 @@ export async function generateMetadata({ params }) {
   const profile = await getProfile(idFromCode(code));
   if (!profile || profile.status !== 'approved') return { title: 'Proposal', robots: { index: false } };
   const title = `${profile.display_name}, ${ageFromDob(profile.date_of_birth)} · ${profile.city}`;
-  return { title, description: `Rishta proposal ${profileCode(profile.id)}: ${profile.occupation ?? ''}, ${profile.city}, ${profile.country_name}.`, alternates: { canonical: `/profile/${profileCode(profile.id)}` } };
+  return { title, description: `Rishta proposal ${profileCode(profile.id)}: ${profile.occupation ?? profile.job_title ?? ''}, ${profile.city}, ${profile.country_name}.`, alternates: { canonical: `/profile/${profileCode(profile.id)}` } };
 }
 
 function MatchRow({ tag, title, profiles }) {
